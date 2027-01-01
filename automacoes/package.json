@@ -1,0 +1,1 @@
+{"description":"Testes Playwright das rotas publicadas do Nexaflow AI","devDependencies":{"@playwright/test":"^1.49.0"},"name":"nexaflow-automacoes","private":true,"scripts":{"test":"playwright test","test:ui":"playwright test --ui"},"version":"1.0.0"}

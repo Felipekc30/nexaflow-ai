@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXAFLOW AI — O funcionário que atende e vende no WhatsApp do seu negócio, 24 horas</title>
+<meta name="description" content="Cliente sem resposta compra do concorrente. A Nexaflow AI instala um funcionário de IA no WhatsApp do seu negócio que responde na hora, tira dúvidas e agenda — 24 horas por dia.">
+<style>
+  :root {
+    --bg: #05070f;
+    --text: #eef1f8;
+    --muted: #a7b1c6;
+    --accent: #6d5cff;
+    --accent-2: #00d4ff;
+    --glass: rgba(255, 255, 255, 0.045);
+    --glass-strong: rgba(255, 255, 255, 0.07);
+    --glass-border: rgba(255, 255, 255, 0.10);
+    --radius: 22px;
+    --danger: #ff6b6b;
+    --ok: #3ddc97;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+
+  /* Fundo aurora: luzes translúcidas em movimento lento. */
+  .aurora { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+  .aurora::before {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(1000px 600px at 12% -10%, rgba(109, 92, 255, 0.38), transparent 60%),
+      radial-gradient(900px 600px at 95% 8%, rgba(0, 212, 255, 0.24), transparent 60%),
+      radial-gradient(800px 500px at 50% 110%, rgba(109, 92, 255, 0.20), transparent 60%);
+  }
+  .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.55; animation: drift 26s ease-in-out infinite alternate; }
+  .orb.one { width: 480px; height: 480px; left: -120px; top: -80px; background: rgba(109, 92, 255, 0.5); }
+  .orb.two { width: 420px; height: 420px; right: -100px; top: 22%; background: rgba(0, 212, 255, 0.42); animation-delay: -9s; }
+  .orb.three { width: 380px; height: 380px; left: 34%; bottom: -180px; background: rgba(150, 90, 255, 0.4); animation-delay: -17s; }
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(60px, 40px) scale(1.12); }
+  }
+  .grid-overlay {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.35;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, black 30%, transparent 75%);
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* Cabeçalho de vidro, fixo e translúcido. */
+  header.site {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(5, 7, 15, 0.55);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; padding-bottom: 16px; }
+  .logo { font-weight: 800; letter-spacing: 0.14em; font-size: 18px; text-decoration: none; }
+  .logo span { color: var(--accent-2); }
+  nav { display: flex; gap: 6px; align-items: center; }
+  nav a { text-decoration: none; color: var(--muted); font-size: 15px; padding: 8px 14px; border-radius: 999px; transition: color .2s, background .2s; }
+  nav a:hover { color: var(--text); background: var(--glass-strong); }
+
+  .btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; border: none; border-radius: 999px;
+    padding: 13px 28px; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none;
+    box-shadow: 0 8px 32px rgba(109, 92, 255, 0.45);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0, 212, 255, 0.45); }
+  .btn.ghost {
+    background: var(--glass); border: 1px solid var(--glass-border); color: var(--text);
+    box-shadow: none; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .btn.ghost:hover { background: var(--glass-strong); box-shadow: 0 8px 28px rgba(255, 255, 255, 0.08); }
+  .btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+  .reveal { animation: fadeUp .8s ease both; }
+  .reveal.d1 { animation-delay: .08s; } .reveal.d2 { animation-delay: .16s; }
+  .reveal.d3 { animation-delay: .24s; } .reveal.d4 { animation-delay: .32s; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+  /* Herói. */
+  .hero { text-align: center; padding: 88px 0 40px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    color: var(--accent-2); font-size: 13px; font-weight: 700; letter-spacing: 0.18em;
+  }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .hero h1 { font-size: clamp(34px, 5.4vw, 60px); line-height: 1.12; margin: 26px 0 18px; letter-spacing: -0.02em; }
+  .hero h1 .grad {
+    background: linear-gradient(90deg, var(--accent-2), #a78bff 55%, var(--accent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { color: var(--muted); font-size: 18px; max-width: 700px; margin: 0 auto 34px; }
+  .hero .actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .hero .trust { margin-top: 22px; color: var(--muted); font-size: 14px; }
+
+  /* Captura de lead: o vidro mais translúcido da página. */
+  .lead { padding: 44px 0 8px; }
+  .lead-card {
+    max-width: 680px; margin: 0 auto;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 26px; padding: 34px;
+    backdrop-filter: blur(22px) saturate(1.5);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    text-align: center;
+  }
+  .lead-card h2 { font-size: 24px; margin-bottom: 8px; }
+  .lead-card > p { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+  .lead-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .lead-form input {
+    width: 100%; padding: 14px 16px; border-radius: 14px;
+    border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.28); color: var(--text); font-size: 15px; outline: none;
+    transition: border-color .2s;
+  }
+  .lead-form input:focus { border-color: var(--accent-2); }
+  .lead-form .btn { grid-column: 1 / -1; width: 100%; }
+  .lead-msg { margin-top: 14px; font-size: 14px; min-height: 20px; }
+  .lead-msg.error { color: var(--danger); }
+  .lead-msg.ok { color: var(--ok); }
+  .lead-note { margin-top: 10px; color: var(--muted); font-size: 13px; }
+  .lead-success { display: none; }
+  .lead-success .btn { margin-top: 18px; }
+
+  /* Demonstração do agente. */
+  .demo { padding: 64px 0 8px; }
+  .section-head { text-align: center; margin-bottom: 28px; }
+  .section-head .kicker { color: var(--accent-2); letter-spacing: 0.28em; font-size: 13px; font-weight: 700; }
+  .section-head h2 { font-size: clamp(26px, 3.4vw, 36px); margin-top: 10px; }
+  .section-head p { color: var(--muted); margin-top: 8px; }
+  .chat-demo {
+    max-width: 640px; margin: 0 auto;
+    background: var(--glass); border: 1px solid var(--glass-border); border-radius: 26px;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    overflow: hidden; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+  }
+  .chat-demo header {
+    display: flex; align-items: center; gap: 12px; padding: 16px 20px;
+    background: rgba(255, 255, 255, 0.05); border-bottom: 1px solid var(--glass-border);
+  }
+  .chat-demo .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: #fff;
+  }
+  .chat-demo .who { font-weight: 700; font-size: 15px; }
+  .chat-demo .status { color: var(--ok); font-size: 13px; }
+  .chat-demo .tag { margin-left: auto; font-size: 12px; color: var(--muted); border: 1px solid var(--glass-border); border-radius: 999px; padding: 4px 10px; }
+  .chat-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .bubble { max-width: 82%; padding: 13px 16px; border-radius: 18px; font-size: 15px; line-height: 1.55; }
+  .bubble.user { align-self: flex-end; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-bottom-right-radius: 6px; }
+  .bubble.agent { align-self: flex-start; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--glass-border); border-bottom-left-radius: 6px; }
+  .bubble.agent ul { margin: 8px 0 0 18px; }
+  .bubble.agent li { margin-bottom: 4px; }
+
+  /* Como funciona. */
+  .steps { padding: 64px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius);
+    padding: 28px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    transition: transform .25s, border-color .25s, background .25s;
+  }
+  .card:hover { transform: translateY(-5px); border-color: rgba(0, 212, 255, 0.4); background: var(--glass-strong); }
+  .card .num { color: var(--accent-2); font-size: 13px; letter-spacing: 0.2em; font-weight: 700; }
+  .card h3 { font-size: 20px; margin: 10px 0 8px; }
+  .card p { color: var(--muted); font-size: 15px; }
+  .card svg { width: 26px; height: 26px; stroke: var(--accent-2); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 6px; }
+
+  /* Fechamento. */
+  .cta { padding: 64px 0 72px; }
+  .cta-band {
+    text-align: center; padding: 48px 32px; border-radius: 28px;
+    background: linear-gradient(150deg, rgba(109, 92, 255, 0.22), rgba(0, 212, 255, 0.12) 60%, rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  }
+  .cta-band h2 { font-size: clamp(26px, 3.4vw, 36px); margin-bottom: 10px; }
+  .cta-band p { color: var(--muted); margin-bottom: 26px; }
+  .cta-band .actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  footer { border-top: 1px solid var(--glass-border); padding: 26px 0 44px; color: var(--muted); font-size: 14px; text-align: center; }
+  footer a { color: var(--accent-2); text-decoration: none; }
+
+
+  .nichos { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:8px; }
+  .nicho { padding:10px 18px; border-radius:999px; background:var(--glass); border:1px solid var(--glass-border); font-weight:600; }
+  .preco-card { max-width:560px; margin:0 auto; text-align:center; padding:40px 32px; border-radius:var(--radius); background:var(--glass-strong); border:1px solid rgba(0,212,255,.35); }
+  .preco-card .valor { font-size:clamp(2rem,6vw,3rem); font-weight:800; }
+  .preco-card .valor span { color:var(--accent-2); }
+  .preco-card ul { list-style:none; margin:20px 0 26px; color:var(--muted); display:grid; gap:8px; }
+  .faq { max-width:760px; margin:0 auto; display:grid; gap:14px; }
+  .faq details { background:var(--glass); border:1px solid var(--glass-border); border-radius:16px; padding:18px 22px; }
+  .faq summary { font-weight:700; cursor:pointer; }
+  .faq p { color:var(--muted); margin-top:8px; }
+  @media (max-width: 640px) {
+    .lead-form { grid-template-columns: 1fr; }
+    nav a:not(.btn) { display: none; }
+    .hero { padding-top: 56px; }
+    .lead-card { padding: 26px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orb, .badge .dot { animation: none; }
+    .reveal { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js" defer></script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><div class="orb one"></div><div class="orb two"></div><div class="orb three"></div></div>
+<div class="grid-overlay" aria-hidden="true"></div>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html">NEXAFLOW <span>AI</span></a>
+    <nav>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#demonstracao">Demonstração</a>
+      <a href="#preco">Preço</a>
+      <a href="login.html">Entrar</a>
+      <a class="btn" href="cadastro.html">Criar conta</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <section class="hero">
+      <p class="badge reveal"><span class="dot"></span>ATENDIMENTO NO WHATSAPP • 24 HORAS</p>
+      <h1 class="reveal d1">Cliente sem resposta<br><span class="grad">compra do concorrente.</span></h1>
+      <p class="reveal d2">A Nexaflow AI é o funcionário que atende e vende no WhatsApp do seu negócio, 24 horas por dia: responde na hora, tira dúvidas, agenda horário e chama você só quando precisa.</p>
+      <div class="actions reveal d3">
+        <a class="btn" href="https://wa.me/5500000000000?text=Ol%C3%A1%21%20Vi%20a%20Nexaflow%20AI%20e%20quero%20o%20funcion%C3%A1rio%20de%20WhatsApp%20pro%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Chamar no WhatsApp agora</a>
+        <a class="btn ghost" href="cadastro.html">Ver a demonstração</a>
+      </div>
+      <p class="trust reveal d4">Instalação R$ 0,00 • Mensalidade R$ 0,00/mês • Sem você precisar entender de tecnologia</p>
+
+      <div class="hero-chat reveal d4" aria-label="Demonstração animada de conversa de exemplo">
+        <header>
+          <div class="avatar">N</div>
+          <div>
+            <div class="who">Atendimento do seu negócio</div>
+            <div class="status">Online • responde na hora</div>
+          </div>
+          <span class="tag">Demonstração</span>
+        </header>
+        <div class="hero-chat-body">
+          <div class="bubble user">Oi! Vocês têm horário amanhã de manhã?</div>
+          <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="bubble agent">Oi! Temos sim 😊 Amanhã temos às 9h e às 10h30. Quer que eu reserve um desses horários pra você?</div>
+          <div class="bubble user">Pode ser às 9h. Quanto custa?</div>
+          <div class="bubble agent">Reservado pra você às 9h ✅ O valor é o que o negócio configurou — sem surpresa. Te espero amanhã!</div>
+        </div>
+      </div>
+      <p class="hero-chat-note">Conversa de exemplo, só para demonstrar como o atendimento funciona.</p>
+    </section>
+
+    <section class="lead" id="quero-acesso">
+      <div class="lead-card reveal">
+        <h2>Deixe seu contato e veja funcionando</h2>
+        <p>Registre nome e e-mail, crie sua conta e converse com o agente da Nexaflow na demonstração — é o mesmo tipo de atendimento que seus clientes vão receber.</p>
+        <form id="lead-form" class="lead-form">
+          <input id="lead-nome" type="text" placeholder="Seu nome" autocomplete="name" required>
+          <input id="lead-email" type="email" placeholder="Seu melhor e-mail" autocomplete="email" required>
+          <button id="lead-btn" class="btn" type="submit">Quero a demonstração</button>
+          <p id="lead-msg" class="lead-msg" role="status"></p>
+        </form>
+        <div id="lead-success" class="lead-success">
+          <p class="lead-msg ok">Pronto! Seu contato foi registrado. Agora crie sua conta para falar com o agente.</p>
+          <a id="lead-cta" class="btn" href="cadastro.html">Criar minha conta</a>
+        </div>
+        <p class="lead-note">Seus dados ficam só na Nexaflow. Nada de spam. Prefere direto? <a href="https://wa.me/5500000000000?text=Ol%C3%A1%21%20Vi%20a%20Nexaflow%20AI%20e%20quero%20o%20funcion%C3%A1rio%20de%20WhatsApp%20pro%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Chame no WhatsApp</a>.</p>
+      </div>
+    </section>
+
+    <section class="demo" id="demonstracao">
+      <div class="section-head reveal">
+        <p class="kicker">DEMONSTRAÇÃO</p>
+        <h2>É assim que ele atende seu cliente</h2>
+        <p>Exemplo de conversa num negócio local, fora do horário comercial.</p>
+      </div>
+      <div class="chat-demo reveal">
+        <header>
+          <div class="avatar">N</div>
+          <div>
+            <div class="who">Atendimento do seu negócio</div>
+            <div class="status">Online • responde na hora</div>
+          </div>
+          <span class="tag">Exemplo</span>
+        </header>
+        <div class="chat-body">
+          <div class="bubble user">Oi! Vocês têm horário amanhã de manhã? Quanto custa o corte?</div>
+          <div class="bubble agent">Oi! Temos sim 😊 Amanhã temos horários às 9h e às 10h30. O corte é o valor que você configurou com a gente. Quer que eu reserve um desses horários pra você?
+            <ul>
+              <li><strong>Responde na hora</strong>, mesmo de madrugada ou no domingo.</li>
+              <li><strong>Tira dúvidas</strong> de preço, horário e serviço com as suas informações.</li>
+              <li><strong>Agenda</strong> e confirma com o cliente.</li>
+              <li><strong>Chama você</strong> quando o assunto precisa do dono.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps" id="como-funciona">
+      <div class="section-head reveal">
+        <p class="kicker">COMO FUNCIONA</p>
+        <h2>Três passos e seu WhatsApp nunca mais fica sem resposta</h2>
+      </div>
+      <div class="grid">
+        <article class="card reveal">
+          <p class="num">01</p>
+          <h3>Você conta como seu negócio funciona</h3>
+          <p>Serviços, preços, horários e as perguntas que seus clientes mais fazem. A gente configura tudo pra você.</p>
+        </article>
+        <article class="card reveal d1">
+          <p class="num">02</p>
+          <h3>Instalamos no WhatsApp do seu negócio</h3>
+          <p>O funcionário de IA passa a responder seus clientes na hora, 24 horas por dia, todos os dias.</p>
+        </article>
+        <article class="card reveal d2">
+          <p class="num">03</p>
+          <h3>Você acompanha e entra só quando precisa</h3>
+          <p>Veja as conversas e agendamentos na sua área do cliente. Assunto delicado? Ele chama você.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="steps">
+      <div class="section-head reveal">
+        <p class="kicker">PARA QUEM É</p>
+        <h2>Negócios locais que vivem do WhatsApp</h2>
+        <p>Se o seu cliente chama no WhatsApp e espera resposta, a Nexaflow foi feita pra você.</p>
+      </div>
+      <div class="funcionarios">
+        <article class="func-card" style="--fc:#f5c542">
+          <div class="f-ico">✂️</div>
+          <p class="f-nome">Funcionário da barbearia</p>
+          <h3>Agenda cheia, sem telefone tocando</h3>
+          <p>Responde preço de corte e barba, mostra os horários livres e reserva o horário do cliente na hora — inclusive domingo à noite.</p>
+        </article>
+        <article class="func-card" style="--fc:#2dd4bf">
+          <div class="f-ico">🦷</div>
+          <p class="f-nome">Funcionário da clínica</p>
+          <h3>Paciente atendido com calma</h3>
+          <p>Tira dúvidas de convênio, valores e preparo da consulta, agenda e confirma o horário sem sobrecarregar a recepção.</p>
+        </article>
+        <article class="func-card" style="--fc:#34d399">
+          <div class="f-ico">🐾</div>
+          <p class="f-nome">Funcionário do pet shop</p>
+          <h3>Banho e tosa sem fila no WhatsApp</h3>
+          <p>Passa preço por porte, agenda banho e tosa e avisa quando o pet está pronto — o tutor recebe resposta na hora.</p>
+        </article>
+        <article class="func-card" style="--fc:#c084fc">
+          <div class="f-ico">👕</div>
+          <p class="f-nome">Funcionário da loja</p>
+          <h3>Cliente que pergunta, cliente que compra</h3>
+          <p>Responde tamanho, cor, preço e entrega, separa a peça e chama você só para fechar a venda.</p>
+        </article>
+        <article class="func-card" style="--fc:#fb923c">
+          <div class="f-ico">🔧</div>
+          <p class="f-nome">Funcionário da oficina</p>
+          <h3>Orçamento sem parar o serviço</h3>
+          <p>Coleta modelo, ano e o problema do carro, passa a faixa de preço que você configurou e agenda a avaliação.</p>
+        </article>
+        <article class="func-card" style="--fc:#ff6b6b">
+          <div class="f-ico">🛵</div>
+          <p class="f-nome">Funcionário do delivery</p>
+          <h3>Pedido anotado no pico do movimento</h3>
+          <p>Mostra o cardápio, anota o pedido com endereço e forma de pagamento e confirma o tempo de entrega.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="steps" id="preco">
+      <div class="section-head reveal">
+        <p class="kicker">PREÇO</p>
+        <h2>Um funcionário 24h por menos que um dia de salário</h2>
+      </div>
+      <div class="preco-card reveal">
+        <p class="valor">R$ 0,00 <span>de instalação</span></p>
+        <p class="valor">+ R$ 0,00<span>/mês</span></p>
+        <ul>
+          <li>Configuração completa com as informações do seu negócio</li>
+          <li>Atendimento no WhatsApp 24 horas, todos os dias</li>
+          <li>Respostas, dúvidas e agendamentos automáticos</li>
+          <li>Área do cliente para acompanhar conversas</li>
+        </ul>
+        <a class="btn" href="https://wa.me/5500000000000?text=Ol%C3%A1%21%20Vi%20a%20Nexaflow%20AI%20e%20quero%20o%20funcion%C3%A1rio%20de%20WhatsApp%20pro%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Começar pelo WhatsApp</a>
+        <p class="lead-note">Sem promessa milagrosa: ele não faz cliente aparecer do nada — ele garante que quem chama seu negócio é respondido na hora, em vez de ir pro concorrente.</p>
+      </div>
+    </section>
+
+    <section class="steps" id="faq">
+      <div class="section-head reveal">
+        <p class="kicker">PERGUNTAS FREQUENTES</p>
+        <h2>Dúvidas de quem tem negócio local</h2>
+      </div>
+      <div class="faq reveal">
+        <details><summary>Preciso entender de tecnologia?</summary><p>Não. Você só passa as informações do seu negócio (serviços, preços, horários) e a Nexaflow configura tudo.</p></details>
+        <details><summary>Ele substitui meu funcionário?</summary><p>Ele cobre o que mais faz você perder cliente: responder na hora, inclusive fora do horário. Quando o assunto precisa de uma pessoa, ele chama você ou sua equipe.</p></details>
+        <details><summary>E se ele responder algo errado?</summary><p>Ele responde com base nas informações que você aprovou na configuração. Você acompanha as conversas na área do cliente e pode pedir ajuste das respostas.</p></details>
+        <details><summary>Serve para o meu tipo de negócio?</summary><p>Se seus clientes chamam no WhatsApp para perguntar preço, horário ou fazer pedido/agendamento, serve. Barbearia, clínica, pet shop, loja, oficina e delivery são os casos mais comuns.</p></details>
+        <details><summary>Como eu começo?</summary><p>Crie sua conta aqui no site e fale com o agente na demonstração. A partir daí a gente combina a instalação do seu negócio.</p></details>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="cta-band reveal">
+        <h2>Quantos clientes você perdeu essa semana por demorar a responder?</h2>
+        <p>Crie sua conta, veja o agente respondendo e coloque um funcionário 24h no WhatsApp do seu negócio.</p>
+        <div class="actions">
+          <a class="btn" href="https://wa.me/5500000000000?text=Ol%C3%A1%21%20Vi%20a%20Nexaflow%20AI%20e%20quero%20o%20funcion%C3%A1rio%20de%20WhatsApp%20pro%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Chamar no WhatsApp</a>
+          <a class="btn ghost" href="cadastro.html">Criar conta e ver a demonstração</a>
+          <a class="btn ghost" href="login.html">Já sou cliente</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    NEXAFLOW AI — O funcionário que atende e vende no WhatsApp do seu negócio, 24 horas.<br>
+    <a href="login.html">Entrar</a> • <a href="cadastro.html">Criar conta</a> • <a href="cliente.html">Área do cliente</a>
+  </footer>
+</div>
+
+<script>
+  // Captura de lead automática: salva direto na tabela leads do Supabase
+  // (projeto nexaflow-ai-sao-paulo) usando só a chave pública.
+  // A chave abaixo é a chave pública (publishable/anon), feita para ficar no
+  // frontend. NUNCA coloque aqui a service_role nem nenhuma chave secreta.
+  const SUPABASE_URL = "https://seu-projeto.supabase.co";
+  const SUPABASE_ANON_KEY = "SEU_SEGREDO";
+
+  const form = document.getElementById("lead-form");
+  const msg = document.getElementById("lead-msg");
+  const btn = document.getElementById("lead-btn");
+  const success = document.getElementById("lead-success");
+  const cta = document.getElementById("lead-cta");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.textContent = "";
+    msg.className = "lead-msg";
+    btn.disabled = true;
+    btn.textContent = "Registrando...";
+
+    const nome = document.getElementById("lead-nome").value.trim();
+    const email = document.getElementById("lead-email").value.trim();
+
+    try {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/leads", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal",
+        },
+        body: JSON.stringify({ name: nome, email: email, source: "site", status: "new" }),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      form.style.display = "none";
+      success.style.display = "block";
+      cta.href = "cadastro.html?email=" + encodeURIComponent(email);
+    } catch (err) {
+      msg.textContent = "Não foi possível registrar agora. Tente novamente em instantes.";
+      msg.classList.add("error");
+      btn.disabled = false;
+      btn.textContent = "Quero a demonstração";
+    }
+  });
+</script>
+</body>
+</html>

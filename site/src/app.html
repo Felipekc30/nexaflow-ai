@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel unificado | NEXAFLOW AI + TREX CRYPTON</title>
+<script src="sb-part1.js"></script>
+<script src="sb-part2.js"></script>
+<script src="sb-part3.js"></script>
+<script src="sb-part4.js"></script>
+<script>
+  if (window.__sbParts && window.__sbParts.length === 4) {
+    try { eval(window.__sbParts.join(""));} catch (e) { window.__sbError = String(e); }
+  }
+</script>
+<style>
+  :root {
+    --bg: #05070f; --text: #e8ecf4; --muted: #9aa7bd;
+    --accent: #6d5cff; --accent-2: #00d4ff; --green: #3ddc97;
+    --glass: rgba(255,255,255,.06); --glass-border: rgba(255,255,255,.12);
+    --radius: 18px; --danger: #ff6b6b; --warn: #ffc857;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(900px 500px at 15% -10%, rgba(109,92,255,.35), transparent 60%),
+      radial-gradient(800px 500px at 95% 10%, rgba(0,212,255,.22), transparent 60%), var(--bg);
+    color: var(--text); min-height: 100vh; line-height: 1.55; }
+  a { color: inherit; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 18px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; gap: 12px; flex-wrap: wrap; }
+  .logo { font-weight: 800; letter-spacing: .14em; font-size: 17px; text-decoration: none; }
+  .logo span { color: var(--accent-2); } .logo b { color: var(--green); }
+  .logout { background: var(--glass); border: 1px solid var(--glass-border); color: var(--text);
+    border-radius: 999px; padding: 8px 18px; cursor: pointer; font-size: 14px; }
+  .kicker { color: var(--accent-2); letter-spacing: .28em; font-size: 12px; font-weight: 700; }
+  h1 { font-size: 29px; margin: 8px 0 4px; }
+  .subtitle { color: var(--muted); margin-bottom: 20px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .tab { background: var(--glass); border: 1px solid var(--glass-border); color: var(--text);
+    border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .tab.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .stat, .card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius);
+    padding: 20px 22px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .card { margin-bottom: 22px; }
+  .stat .label { color: var(--muted); font-size: 12px; letter-spacing: .13em; font-weight: 700; }
+  .stat .value { font-size: 31px; font-weight: 800; margin-top: 4px; }
+  .stat .sub { color: var(--muted); font-size: 13px; }
+  .card h2 { font-size: 20px; margin-bottom: 4px; }
+  .card .hint { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .btn { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: none;
+    border-radius: 999px; padding: 9px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn.ghost { background: var(--glass); border: 1px solid var(--glass-border); color: var(--text); }
+  .btn.ok { background: linear-gradient(135deg, #1d9e6c, var(--green)); color: #04150d; }
+  .btn.no { background: rgba(255,107,107,.16); border: 1px solid rgba(255,107,107,.5); color: #ffb3b3; }
+  .btn.small { padding: 6px 13px; font-size: 13px; }
+  .btn:disabled { opacity: .45; cursor: wait; }
+  input[type="search"], select { background: rgba(0,0,0,.4); color: var(--text);
+    border: 1px solid var(--glass-border); border-radius: 999px; padding: 9px 15px; font-size: 14px; }
+  input[type="search"] { flex: 1 1 200px; }
+  select { border-radius: 8px; padding: 6px 8px; font-size: 13px; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--glass-border); vertical-align: top; }
+  th { color: var(--muted); font-size: 12px; letter-spacing: .11em; }
+  .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700;
+    background: var(--glass); border: 1px solid var(--glass-border); }
+  .pill.pendente { color: var(--warn); border-color: rgba(255,200,87,.5); }
+  .pill.pago { color: var(--green); border-color: rgba(61,220,151,.5); }
+  .pill.cancelado, .pill.estornado, .pill.contestado { color: #ffb3b3; border-color: rgba(255,107,107,.5); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .msg { font-size: 14px; margin: 10px 0; min-height: 20px; }
+  .msg.err { color: var(--danger); } .msg.ok { color: var(--green); }
+  .hidden { display: none !important; }
+  main { padding-bottom: 64px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(2,4,10,.72); display: flex;
+    align-items: center; justify-content: center; padding: 18px; z-index: 50; }
+  .modal { background: #0b1020; border: 1px solid var(--glass-border); border-radius: var(--radius);
+    padding: 26px; max-width: 440px; width: 100%; }
+  .modal h3 { font-size: 20px; margin-bottom: 10px; }
+  .modal p { color: var(--muted); margin-bottom: 20px; }
+  .modal .row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  ul.status { list-style: none; } ul.status li { padding: 8px 0; border-bottom: 1px solid var(--glass-border); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="index.html">NEXAFLOW <span>AI</span> + <b>TREX</b></a>
+    <button class="logout" id="logout-btn" type="button">Sair</button>
+  </header>
+  <main>
+    <p class="kicker">CENTRAL DE OPERAÇÕES / ADMIN</p>
+    <h1>Painel unificado</h1>
+    <p class="subtitle">Nexaflow AI e Trex Crypton num painel só. Somente a administração vê esta página.</p>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="geral" type="button">Visão geral</button>
+      <button class="tab" data-tab="nexaflow" type="button">Nexaflow</button>
+      <button class="tab" data-tab="trex" type="button">Trex Crypton</button>
+      <button class="tab" data-tab="transacoes" type="button">Transações</button>
+      <button class="tab" data-tab="whatsapp" type="button">WhatsApp</button>
+    </nav>
+    <div class="toolbar">
+      <button class="btn ghost" id="refresh-btn" type="button">↻ Atualizar dados</button>
+      <span class="muted" id="updated-at"></span>
+    </div>
+    <p id="msg" class="msg" role="status"></p>
+
+    <!-- VISÃO GERAL -->
+    <section id="tab-geral">
+      <p class="kicker">NEXAFLOW AI</p>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat"><p class="label">LEADS COM CONTATO</p><p class="value" id="g-leads">—</p><p class="sub" id="g-leads-sub"></p></div>
+        <div class="stat"><p class="label">CONVERSAS</p><p class="value" id="g-conversas">—</p><p class="sub">com o agente</p></div>
+        <div class="stat"><p class="label">PERFIS CADASTRADOS</p><p class="value" id="g-perfis">—</p><p class="sub" id="g-perfis-sub"></p></div>
+      </div>
+      <p class="kicker" style="color:var(--green)">TREX CRYPTON</p>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat"><p class="label">JOGADORES</p><p class="value" id="g-jogadores">—</p></div>
+        <div class="stat"><p class="label">GEMAS EM CIRCULAÇÃO</p><p class="value" id="g-gemas">—</p></div>
+        <div class="stat"><p class="label">MOEDAS EM CIRCULAÇÃO</p><p class="value" id="g-moedas">—</p></div>
+        <div class="stat"><p class="label">PEDIDOS DE GEMAS</p><p class="value" id="g-pedidos">—</p><p class="sub" id="g-pedidos-sub"></p></div>
+        <div class="stat"><p class="label">VALOR VENDIDO (PAGO)</p><p class="value" id="g-vendido">—</p></div>
+        <div class="stat"><p class="label">DENÚNCIAS</p><p class="value" id="g-denuncias">—</p></div>
+      </div>
+    </section>
+
+    <!-- NEXAFLOW -->
+    <section id="tab-nexaflow" class="hidden">
+      <div class="card">
+        <p class="kicker">CRM / NEXAFLOW</p>
+        <h2>Leads com contato</h2>
+        <p class="hint" id="leads-hint">Carregando…</p>
+        <div class="toolbar">
+          <input type="search" id="leads-search" placeholder="Buscar por nome, e-mail, empresa…">
+          <button class="btn ghost" id="export-btn" type="button">Exportar CSV</button>
+          <label class="muted"><input type="checkbox" id="show-empty"> mostrar cadastros vazios</label>
+        </div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>NOME</th><th>E-MAIL</th><th>TELEFONE</th><th>EMPRESA</th><th>INTERESSE</th><th>DATA</th><th>STATUS</th></tr></thead>
+          <tbody id="leads-body"><tr><td colspan="7">Verificando permissões…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <p class="kicker">AGENTE / CONVERSAS</p>
+        <h2>Conversas recentes</h2>
+        <p class="hint">Conversas registradas com os agentes da Nexaflow.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>CANAL</th><th>STATUS</th><th>INÍCIO</th><th>ÚLTIMA MENSAGEM</th></tr></thead>
+          <tbody id="conversas-body"><tr><td colspan="4">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <p class="kicker">AUTOMAÇÕES</p>
+        <h2>Agentes e automações</h2>
+        <p class="hint">Estado conhecido em 13/12/2026 — conferir antes de prometer ao cliente (não é leitura ao vivo).</p>
+        <ul class="status">
+          <li>🤖 <b>Agente de vendas</b> — funcionando, provado de ponta a ponta.</li>
+          <li>🛟 <b>Agente de suporte e memória</b> — no ar, ainda sem teste com pergunta real.</li>
+          <li>🔔 <b>Notificações</b> (Telegram/Slack/Discord) e e-mail — funções prontas, faltam os tokens/chaves.</li>
+          <li>⚙️ <b>Follow-up automático (n8n)</b> — fluxo pronto, ainda inativo (faltam as chaves de automação).</li>
+          <li>💳 <b>Pagamentos Efí</b> — função pronta, token recusado (401): falta habilitar a API Cobranças na aplicação.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- TREX -->
+    <section id="tab-trex" class="hidden">
+      <div class="card">
+        <p class="kicker" style="color:var(--green)">TREX / JOGADORES</p>
+        <h2>Jogadores e ranking</h2>
+        <p class="hint">Ordenado por pontos. Saldos são só leitura aqui — o painel não mexe em saldo de jogador.</p>
+        <div class="toolbar"><input type="search" id="players-search" placeholder="Buscar jogador…"></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>#</th><th>JOGADOR</th><th>NÍVEL</th><th>PONTOS</th><th>MOEDAS</th><th>GEMAS</th><th>ÚLTIMO JOGO</th></tr></thead>
+          <tbody id="players-body"><tr><td colspan="7">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <p class="kicker" style="color:var(--green)">TREX / MODERAÇÃO</p>
+        <h2>Denúncias</h2>
+        <div class="tablewrap"><table>
+          <thead><tr><th>DENUNCIADO</th><th>MOTIVO</th><th>DATA</th></tr></thead>
+          <tbody id="reports-body"><tr><td colspan="3">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- TRANSAÇÕES -->
+    <section id="tab-transacoes" class="hidden">
+      <div class="card">
+        <p class="kicker" style="color:var(--green)">TREX / PEDIDOS DE GEMAS</p>
+        <h2>Pedidos — aprovar ou desaprovar</h2>
+        <p class="hint"><b>Aprovar</b> credita as gemas na carteira do jogador (uma vez só, mesmo clicando duas vezes).
+        <b>Desaprovar</b> cancela o pedido pendente sem creditar nada. Pedido já pago pelo Mercado Pago não precisa de aprovação manual.</p>
+        <div class="toolbar">
+          <input type="search" id="orders-search" placeholder="Buscar por jogador, pacote, status…">
+          <select id="orders-filter" aria-label="Filtrar pedidos">
+            <option value="pendente">Pendentes</option>
+            <option value="pago">Aprovadas / pagas</option>
+            <option value="cancelado">Desaprovadas / canceladas</option>
+            <option value="todas">Todas</option>
+          </select>
+        </div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>JOGADOR</th><th>PACOTE</th><th>GEMAS</th><th>VALOR</th><th>STATUS</th><th>DATA</th><th>DECISÃO</th><th>AÇÃO</th></tr></thead>
+          <tbody id="orders-body"><tr><td colspan="8">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <p class="kicker" style="color:var(--green)">TREX / CARTEIRA</p>
+        <h2>Movimentações recentes</h2>
+        <p class="hint">Todas as transações de moedas e gemas registradas no jogo.</p>
+        <div class="toolbar"><input type="search" id="tx-search" placeholder="Buscar por jogador, tipo, moeda…"></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>JOGADOR</th><th>MOEDA</th><th>TIPO</th><th>VALOR</th><th>SALDO APÓS</th><th>DATA</th></tr></thead>
+          <tbody id="tx-body"><tr><td colspan="6">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <p class="kicker">NEXAFLOW / PAGAMENTOS</p>
+        <h2>Cobranças da Nexaflow</h2>
+        <p class="hint">Ainda não há cobrança registrada: os pagamentos da Nexaflow (Efí) não foram ativados
+        (token recusado — falta habilitar a API Cobranças). Quando ativarem, as cobranças aparecem aqui.</p>
+      </div>
+    </section>
+    <!-- WHATSAPP -->
+    <section id="tab-whatsapp" class="hidden">
+      <div class="stats">
+        <div class="stat"><p class="label">CLIENTES WHATSAPP</p><p class="value" id="w-clientes">—</p><p class="sub" id="w-clientes-sub"></p></div>
+        <div class="stat"><p class="label">CONVERSAS</p><p class="value" id="w-conversas">—</p><p class="sub">nos números dos clientes</p></div>
+        <div class="stat"><p class="label">PRECISANDO DE HUMANO</p><p class="value" id="w-humano">—</p><p class="sub">agente chamou o dono</p></div>
+        <div class="stat"><p class="label">AGENDAMENTOS PEDIDOS</p><p class="value" id="w-agendamentos">—</p><p class="sub" id="w-agendamentos-sub"></p></div>
+      </div>
+      <div class="card">
+        <p class="kicker">WHATSAPP / CLIENTES</p>
+        <h2>Negócios com o funcionário de IA</h2>
+        <p class="hint" id="wa-clients-hint">Carregando…</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>NEGÓCIO</th><th>NICHO</th><th>NÚMERO</th><th>CONEXÃO</th><th>AGENTE</th><th>PLANO</th><th>MENSALIDADE</th></tr></thead>
+          <tbody id="wa-clients-body"><tr><td colspan="7">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <p class="kicker">WHATSAPP / ATENÇÃO</p>
+        <h2>Conversas precisando de humano</h2>
+        <p class="hint">O agente não soube responder, houve reclamação/urgência ou pediram uma pessoa. Responda pelo celular do negócio — o agente pausa sozinho naquela conversa.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>NEGÓCIO</th><th>CLIENTE FINAL</th><th>NÚMERO</th><th>ÚLTIMA MENSAGEM</th><th>QUANDO</th></tr></thead>
+          <tbody id="wa-human-body"><tr><td colspan="5">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <p class="kicker">WHATSAPP / CONVERSAS</p>
+        <h2>Conversas recentes</h2>
+        <div class="toolbar"><input type="search" id="wa-search" placeholder="Buscar por negócio, cliente, número…"></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>NEGÓCIO</th><th>CLIENTE FINAL</th><th>STATUS</th><th>ÚLTIMA MENSAGEM</th><th>QUANDO</th></tr></thead>
+          <tbody id="wa-convs-body"><tr><td colspan="5">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <p class="kicker">WHATSAPP / AGENDA</p>
+        <h2>Agendamentos pedidos pelo agente</h2>
+        <div class="tablewrap"><table>
+          <thead><tr><th>NEGÓCIO</th><th>CLIENTE FINAL</th><th>SERVIÇO</th><th>QUANDO PEDIU</th><th>STATUS</th><th>REGISTRADO</th></tr></thead>
+          <tbody id="wa-appts-body"><tr><td colspan="6">Carregando…</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg hidden" id="modal-bg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modal-title">Tem certeza?</h3>
+    <p id="modal-text"></p>
+    <div class="row">
+      <button class="btn ghost" id="modal-cancel" type="button">Voltar</button>
+      <button class="btn ok" id="modal-confirm" type="button">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://seu-projeto.supabase.co";
+  const SUPABASE_ANON_KEY = "SEU_SEGREDO";
+  const supabase = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+  const $ = (id) => document.getElementById(id);
+  const msg = $("msg");
+  let leads = [], players = [], wallets = {}, orders = [], txs = [], reports = [],
+      conversations = [], messages = [], decisions = {}, profilesCount = 0, profilesNoEmail = 0;
+  let waClients = [], waConvs = [], waMessages = [], waAppts = [];
+  let pendingAction = null;
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtDate = (iso) => iso ? new Date(iso).toLocaleString("pt-BR",
+    { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+  const fmtDay = (iso) => iso ? new Date(iso).toLocaleDateString("pt-BR") : "—";
+  const fmtNum = (n) => Number(n || 0).toLocaleString("pt-BR");
+  const fmtBRL = (cents) => (Number(cents || 0) / 100).toLocaleString("pt-BR",
+    { style: "currency", currency: "BRL" });
+  const playerName = (id) => (players.find((p) => p.id === id) || {}).username || "—";
+  const hasContact = (l) => Boolean((l.email || "").trim() || (l.phone || "").trim() || (l.name || "").trim());
+  function setMsg(text, kind) { msg.textContent = text || ""; msg.className = "msg " + (kind || ""); }
+
+  // ---------- abas ----------
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
+    ["geral", "nexaflow", "trex", "transacoes", "whatsapp"].forEach((name) =>
+      $("tab-" + name).classList.toggle("hidden", name !== t.dataset.tab));
+  }));
+
+  // ---------- render ----------
+  function renderOverview() {
+    const real = leads.filter(hasContact), empty = leads.length - real.length;
+    $("g-leads").textContent = real.length;
+    $("g-leads-sub").textContent = empty + " cadastros vazios ocultos";
+    $("g-conversas").textContent = conversations.length;
+    $("g-perfis").textContent = profilesCount;
+    $("g-perfis-sub").textContent = profilesNoEmail + " sem e-mail (jogadores Trex)";
+    $("g-jogadores").textContent = players.length;
+    const ws = Object.values(wallets);
+    $("g-gemas").textContent = fmtNum(ws.reduce((a, w) => a + Number(w.gems || 0), 0));
+    $("g-moedas").textContent = fmtNum(ws.reduce((a, w) => a + Number(w.coins || 0), 0));
+    const pend = orders.filter((o) => o.status === "pendente").length;
+    const paid = orders.filter((o) => o.status === "pago");
+    $("g-pedidos").textContent = orders.length;
+    $("g-pedidos-sub").textContent = pend + " pendentes · " + paid.length + " pagos";
+    $("g-vendido").textContent = fmtBRL(paid.reduce((a, o) => a + Number(o.price_cents || 0), 0));
+    $("g-denuncias").textContent = reports.length;
+  }
+
+  function renderLeads() {
+    const q = $("leads-search").value.trim().toLowerCase();
+    const showEmpty = $("show-empty").checked;
+    const real = leads.filter(hasContact), empty = leads.length - real.length;
+    $("leads-hint").textContent = real.length + " leads com contato · " + empty +
+      " cadastros vazios (contas anônimas do jogo) " + (showEmpty ? "mostrados abaixo." : "ocultos.");
+    let rows = showEmpty ? leads : real;
+    if (q) rows = rows.filter((l) => [l.name, l.email, l.phone, l.company, l.interest, l.status]
+      .join(" ").toLowerCase().includes(q));
+    $("leads-body").innerHTML = rows.length ? rows.map((l) => `
+      <tr><td>${esc(l.name) || '<span class="muted">(vazio)</span>'}</td><td>${esc(l.email)}</td>
+      <td>${esc(l.phone)}</td><td>${esc(l.company)}</td><td>${esc(l.interest)}</td>
+      <td>${fmtDay(l.created_at)}</td>
+      <td><select data-lead-id="${l.id}" aria-label="Status do lead">
+        ${["new","contacted","qualified","converted","lost"].map((s) =>
+          `<option value="${s}" ${l.status === s ? "selected" : ""}>${s}</option>`).join("")}
+      </select></td></tr>`).join("")
+      : '<tr><td colspan="7">Nenhum lead encontrado.</td></tr>';
+    document.querySelectorAll("[data-lead-id]").forEach((sel) =>
+      sel.addEventListener("change", async () => {
+        const { error } = await supabase.from("leads")
+          .update({ status: sel.value }).eq("id", sel.dataset.leadId);
+        if (error) { setMsg("Não foi possível mudar o status: " + error.message, "err"); loadAll(); }
+        else setMsg("Status do lead atualizado.", "ok");
+      }));
+  }
+
+  function renderConversations() {
+    const lastByConv = {};
+    messages.forEach((m) => { if (!lastByConv[m.conversation_id]) lastByConv[m.conversation_id] = m; });
+    $("conversas-body").innerHTML = conversations.length ? conversations.map((c) => {
+      const last = lastByConv[c.id];
+      return `<tr><td>${esc(c.channel)}</td><td><span class="pill">${esc(c.status)}</span></td>
+        <td>${fmtDate(c.created_at)}</td>
+        <td>${last ? esc(String(last.content).slice(0, 90)) : '<span class="muted">sem mensagens</span>'}</td></tr>`;
+    }).join("") : '<tr><td colspan="4">Nenhuma conversa registrada ainda.</td></tr>';
+  }
+
+  function renderPlayers() {
+    const q = $("players-search").value.trim().toLowerCase();
+    let rows = [...players].sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
+    if (q) rows = rows.filter((p) => (p.username || "").toLowerCase().includes(q));
+    $("players-body").innerHTML = rows.length ? rows.map((p, i) => {
+      const w = wallets[p.id] || {};
+      return `<tr><td>${i + 1}</td><td>${esc(p.username)}</td><td>${esc(p.level)}</td>
+        <td>${fmtNum(p.points)}</td><td>${fmtNum(w.coins)}</td><td>${fmtNum(w.gems)}</td>
+        <td>${fmtDay(p.last_played_on)}</td></tr>`;
+    }).join("") : '<tr><td colspan="7">Nenhum jogador encontrado.</td></tr>';
+  }
+
+  function renderReports() {
+    $("reports-body").innerHTML = reports.length ? reports.map((r) =>
+      `<tr><td>${esc(r.reported_name)}</td><td>${esc(r.reason)}</td><td>${fmtDate(r.created_at)}</td></tr>`).join("")
+      : '<tr><td colspan="3">Nenhuma denúncia registrada. 🎉</td></tr>';
+  }
+
+  function renderOrders() {
+    const q = $("orders-search").value.trim().toLowerCase();
+    const f = $("orders-filter").value;
+    let rows = orders;
+    if (f !== "todas") rows = rows.filter((o) => o.status === f);
+    if (q) rows = rows.filter((o) => [playerName(o.player_id), o.product_id, o.status, o.provider]
+      .join(" ").toLowerCase().includes(q));
+    $("orders-body").innerHTML = rows.length ? rows.map((o) => {
+      const d = decisions[o.id];
+      const decision = d ? `${esc(d.decision)} em ${fmtDate(d.decided_at)}`
+        : (o.status === "pago" ? "pago via " + esc(o.provider || "—") : '<span class="muted">—</span>');
+      const action = o.status === "pendente"
+        ? `<button class="btn ok small" data-approve="${o.id}" type="button">Aprovar</button>
+           <button class="btn no small" data-reject="${o.id}" type="button">Desaprovar</button>`
+        : '<span class="muted">—</span>';
+      return `<tr><td>${esc(playerName(o.player_id))}</td><td>${esc(o.product_id)}</td>
+        <td>${fmtNum(o.gems_amount)}</td><td>${fmtBRL(o.price_cents)}</td>
+        <td><span class="pill ${esc(o.status)}">${esc(o.status)}</span></td>
+        <td>${fmtDate(o.created_at)}</td><td>${decision}</td><td>${action}</td></tr>`;
+    }).join("") : '<tr><td colspan="8">Nenhum pedido neste filtro.</td></tr>';
+    document.querySelectorAll("[data-approve]").forEach((b) =>
+      b.addEventListener("click", () => askDecision("approve", b.dataset.approve)));
+    document.querySelectorAll("[data-reject]").forEach((b) =>
+      b.addEventListener("click", () => askDecision("reject", b.dataset.reject)));
+  }
+
+  function renderTxs() {
+    const q = $("tx-search").value.trim().toLowerCase();
+    let rows = txs;
+    if (q) rows = rows.filter((t) => [playerName(t.player_id), t.currency, t.kind]
+      .join(" ").toLowerCase().includes(q));
+    $("tx-body").innerHTML = rows.length ? rows.slice(0, 200).map((t) =>
+      `<tr><td>${esc(playerName(t.player_id))}</td><td>${esc(t.currency)}</td><td>${esc(t.kind)}</td>
+       <td>${fmtNum(t.amount)}</td><td>${fmtNum(t.balance_after)}</td><td>${fmtDate(t.created_at)}</td></tr>`).join("")
+      : '<tr><td colspan="6">Nenhuma movimentação encontrada.</td></tr>';
+  }
+
+  const waClientName = (id) => (waClients.find((c) => c.id === id) || {}).business_name || "—";
+  const waStatusLabel = { aguardando_conexao: "aguardando conexão", conectado: "conectado",
+    pausado: "pausado", desconectado: "desconectado", aberta: "aberta",
+    precisa_humano: "precisa de humano", pausada_dono: "dono assumiu", fechada: "fechada",
+    solicitado: "solicitado", confirmado: "confirmado", cancelado: "cancelado", concluido: "concluído" };
+
+  function renderWhatsApp() {
+    const conectados = waClients.filter((c) => c.status === "conectado").length;
+    const humano = waConvs.filter((c) => c.status === "precisa_humano");
+    const pendentes = waAppts.filter((a) => a.status === "solicitado").length;
+    $("w-clientes").textContent = waClients.length;
+    $("w-clientes-sub").textContent = conectados + " conectados · " +
+      (waClients.length - conectados) + " aguardando conexão";
+    $("w-conversas").textContent = waConvs.length;
+    $("w-humano").textContent = humano.length;
+    $("w-agendamentos").textContent = waAppts.length;
+    $("w-agendamentos-sub").textContent = pendentes + " aguardando confirmação";
+    $("wa-clients-hint").textContent = waClients.length
+      ? "Instalação R$ 0,00 + mensalidade por negócio. Cliente aguardando conexão ainda não atende no WhatsApp real."
+      : "Nenhum cliente WhatsApp cadastrado ainda.";
+    $("wa-clients-body").innerHTML = waClients.length ? waClients.map((c) => `
+      <tr><td>${esc(c.business_name)}</td><td>${esc(c.niche)}</td><td>${esc(c.whatsapp_number)}</td>
+      <td><span class="pill ${c.status === "conectado" ? "pago" : "pendente"}">${esc(waStatusLabel[c.status] || c.status)}</span></td>
+      <td>${c.agent_enabled ? "ligado" : "desligado"}</td><td>${esc(c.plan_status)}</td>
+      <td>${fmtBRL(c.monthly_fee_cents)}</td></tr>`).join("")
+      : '<tr><td colspan="7">Nenhum cliente cadastrado.</td></tr>';
+
+    const lastWaByConv = {};
+    waMessages.forEach((m) => { if (!lastWaByConv[m.conversation_id]) lastWaByConv[m.conversation_id] = m; });
+    const lastText = (c) => { const m = lastWaByConv[c.id];
+      return m ? esc(String(m.content || "").slice(0, 90)) +
+        (m.status === "simulada" ? ' <span class="muted">(simulada)</span>' : "")
+        : '<span class="muted">sem mensagens</span>'; };
+
+    $("wa-human-body").innerHTML = humano.length ? humano.map((c) => `
+      <tr><td>${esc(waClientName(c.client_id))}</td><td>${esc(c.contact_name) || "—"}</td>
+      <td>${esc(c.contact_wa_id)}</td><td>${lastText(c)}</td><td>${fmtDate(c.last_message_at)}</td></tr>`).join("")
+      : '<tr><td colspan="5">Nenhuma conversa esperando humano. 🎉</td></tr>';
+
+    const q = $("wa-search").value.trim().toLowerCase();
+    let rows = waConvs;
+    if (q) rows = rows.filter((c) => [waClientName(c.client_id), c.contact_name, c.contact_wa_id, c.status]
+      .join(" ").toLowerCase().includes(q));
+    $("wa-convs-body").innerHTML = rows.length ? rows.slice(0, 100).map((c) => `
+      <tr><td>${esc(waClientName(c.client_id))}</td>
+      <td>${esc(c.contact_name) || "—"}<br><span class="muted">${esc(c.contact_wa_id)}</span></td>
+      <td><span class="pill ${c.status === "precisa_humano" ? "pendente" : ""}">${esc(waStatusLabel[c.status] || c.status)}</span></td>
+      <td>${lastText(c)}</td><td>${fmtDate(c.last_message_at)}</td></tr>`).join("")
+      : '<tr><td colspan="5">Nenhuma conversa ainda. Elas aparecem quando um cliente final chamar o número conectado.</td></tr>';
+
+    $("wa-appts-body").innerHTML = waAppts.length ? waAppts.slice(0, 100).map((a) => `
+      <tr><td>${esc(waClientName(a.client_id))}</td>
+      <td>${esc(a.contact_name) || "—"}<br><span class="muted">${esc(a.contact_wa_id)}</span></td>
+      <td>${esc(a.service)}</td><td>${esc(a.requested_text) || fmtDate(a.requested_for)}</td>
+      <td><span class="pill ${a.status === "solicitado" ? "pendente" : a.status === "confirmado" ? "pago" : ""}">${esc(waStatusLabel[a.status] || a.status)}</span></td>
+      <td>${fmtDate(a.created_at)}</td></tr>`).join("")
+      : '<tr><td colspan="6">Nenhum agendamento pedido ainda.</td></tr>';
+  }
+
+  function renderAll() {
+    renderOverview(); renderLeads(); renderConversations();
+    renderPlayers(); renderReports(); renderOrders(); renderTxs(); renderWhatsApp();
+  }
+
+  // ---------- aprovar / desaprovar ----------
+  function askDecision(kind, orderId) {
+    const o = orders.find((x) => x.id === orderId);
+    if (!o) return;
+    pendingAction = { kind, orderId };
+    $("modal-title").textContent = kind === "approve" ? "Aprovar pedido?" : "Desaprovar pedido?";
+    $("modal-text").textContent = kind === "approve"
+      ? `Creditar ${fmtNum(o.gems_amount)} gemas para ${playerName(o.player_id)} ` +
+        `(pacote ${o.product_id}, ${fmtBRL(o.price_cents)})? A decisão fica registrada com seu usuário e a data.`
+      : `Cancelar o pedido de ${fmtNum(o.gems_amount)} gemas de ${playerName(o.player_id)} ` +
+        `(${fmtBRL(o.price_cents)}) sem creditar nada? A decisão fica registrada.`;
+    $("modal-confirm").textContent = kind === "approve" ? "Sim, aprovar" : "Sim, desaprovar";
+    $("modal-confirm").className = "btn " + (kind === "approve" ? "ok" : "no");
+    $("modal-bg").classList.remove("hidden");
+  }
+  $("modal-cancel").addEventListener("click", () => {
+    pendingAction = null; $("modal-bg").classList.add("hidden");
+  });
+  $("modal-confirm").addEventListener("click", async () => {
+    if (!pendingAction) return;
+    const { kind, orderId } = pendingAction;
+    pendingAction = null;
+    $("modal-bg").classList.add("hidden");
+    document.querySelectorAll("[data-approve],[data-reject]")
+      .forEach((b) => { b.disabled = true; });
+    const fn = kind === "approve" ? "admin_approve_order" : "admin_reject_order";
+    const { data, error } = await supabase.rpc(fn, { p_order_id: orderId });
+    if (error) setMsg("Não deu certo: " + error.message, "err");
+    else setMsg(kind === "approve"
+      ? "Pedido aprovado e gemas creditadas." + (data && data.duplicate ? " (já estava pago — nada creditado de novo)" : "")
+      : "Pedido desaprovado e cancelado, sem creditar gemas.", "ok");
+    await loadAll();
+  });
+
+  // ---------- carga de dados ----------
+  async function fetchAll(table, columns, orderCol, limit) {
+    let q = supabase.from(table).select(columns);
+    if (orderCol) q = q.order(orderCol, { ascending: false });
+    if (limit) q = q.limit(limit);
+    const { data, error } = await q;
+    if (error) { setMsg("Erro ao ler " + table + ": " + error.message, "err"); return []; }
+    return data || [];
+  }
+
+  async function loadAll() {
+    setMsg("Atualizando…");
+    const [l, p, w, o, t, r, c, m, d, prof, wc, wcv, wm, wa] = await Promise.all([
+      fetchAll("leads", "id,name,email,phone,company,interest,status,source,created_at", "created_at"),
+      fetchAll("trex_players", "id,username,level,xp,points,last_played_on,created_at", "points"),
+      fetchAll("trex_world_wallets", "player_id,coins,gems"),
+      fetchAll("trex_world_orders", "id,player_id,product_id,gems_amount,price_cents,provider,status,created_at,paid_at", "created_at"),
+      fetchAll("trex_world_transactions", "id,player_id,currency,kind,amount,balance_after,created_at", "created_at", 500),
+      fetchAll("trex_world_reports", "id,reported_name,reason,created_at", "created_at"),
+      fetchAll("conversations", "id,channel,status,created_at", "created_at"),
+      fetchAll("messages", "id,conversation_id,sender,content,created_at", "created_at", 200),
+      fetchAll("admin_order_decisions", "order_id,decision,decided_by,decided_at", "decided_at"),
+      fetchAll("profiles", "id,email,role"),
+      fetchAll("whatsapp_clients", "id,business_name,niche,whatsapp_number,status,agent_enabled,plan_status,monthly_fee_cents,created_at", "created_at"),
+      fetchAll("whatsapp_conversations", "id,client_id,contact_wa_id,contact_name,status,agent_paused_until,last_message_at,unread_count", "last_message_at", 200),
+      fetchAll("whatsapp_messages", "id,conversation_id,sender,content,status,created_at", "created_at", 300),
+      fetchAll("whatsapp_appointments", "id,client_id,contact_wa_id,contact_name,service,requested_for,requested_text,status,created_at", "created_at", 200),
+    ]);
+    leads = l; players = p; orders = o; txs = t; reports = r;
+    conversations = c; messages = m;
+    wallets = {}; w.forEach((x) => { wallets[x.player_id] = x; });
+    decisions = {}; d.forEach((x) => { decisions[x.order_id] = x; });
+    waClients = wc; waConvs = wcv; waMessages = wm; waAppts = wa;
+    profilesCount = prof.length;
+    profilesNoEmail = prof.filter((x) => !(x.email || "").trim()).length;
+    renderAll();
+    $("updated-at").textContent = "atualizado às " + new Date().toLocaleTimeString("pt-BR");
+    if (!msg.classList.contains("err")) setMsg("");
+  }
+
+  async function guard() {
+    if (!supabase) { setMsg("Biblioteca do banco não carregou. Recarregue a página.", "err"); return false; }
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { window.location.href = "login.html"; return false; }
+    const { data: profile } = await supabase.from("profiles")
+      .select("role").eq("id", session.user.id).maybeSingle();
+    if (!profile || profile.role !== "admin") {
+      window.location.href = "cliente.html"; return false;
+    }
+    return true;
+  }
+
+  $("logout-btn").addEventListener("click", async () => {
+    await supabase.auth.signOut(); window.location.href = "login.html";
+  });
+  $("refresh-btn").addEventListener("click", loadAll);
+  ["leads-search", "players-search", "orders-search", "tx-search", "wa-search"].forEach((id) =>
+    $(id).addEventListener("input", renderAll));
+  $("show-empty").addEventListener("change", renderLeads);
+  $("orders-filter").addEventListener("change", renderOrders);
+  $("export-btn").addEventListener("click", () => {
+    const rows = leads.filter(hasContact);
+    const header = "nome;email;telefone;empresa;interesse;status;data\n";
+    const body = rows.map((l) => [l.name, l.email, l.phone, l.company, l.interest, l.status, l.created_at]
+      .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
+    const blob = new Blob(["\ufeff" + header + body], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "nexaflow-leads.csv"; a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  (async () => { if (await guard()) loadAll(); })();
+</script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área do cliente | NEXAFLOW AI</title>
+<script src="sb-part1.js"></script>
+<script src="sb-part2.js"></script>
+<script src="sb-part3.js"></script>
+<script src="sb-part4.js"></script>
+<script>
+  // Biblioteca Supabase servida junto com o site, em 4 trechos (sem CDN).
+  if (window.__sbParts && window.__sbParts.length === 4) {
+    try { eval(window.__sbParts.join(""));} catch (e) { window.__sbError = String(e); }
+  }
+</script>
+<style>
+  :root {
+    --bg: #070b16; --text: #e8ecf4; --muted: #9aa7bd;
+    --accent: #6d5cff; --accent-2: #00d4ff;
+    --glass: rgba(255, 255, 255, 0.06); --glass-border: rgba(255, 255, 255, 0.12);
+    --radius: 18px; --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(109, 92, 255, 0.35), transparent 60%),
+      radial-gradient(800px 500px at 95% 10%, rgba(0, 212, 255, 0.22), transparent 60%),
+      var(--bg);
+    color: var(--text); min-height: 100vh; line-height: 1.6;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; }
+  .logo { font-weight: 800; letter-spacing: 0.14em; font-size: 18px; text-decoration: none; }
+  .logo span { color: var(--accent-2); }
+  .logout { background: var(--glass); border: 1px solid var(--glass-border); color: var(--text); border-radius: 999px; padding: 8px 18px; cursor: pointer; font-size: 14px; }
+  .kicker { color: var(--accent-2); letter-spacing: 0.28em; font-size: 13px; font-weight: 700; }
+  h1 { font-size: 30px; margin: 10px 0 6px; }
+  .subtitle { color: var(--muted); margin-bottom: 28px; }
+  .card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: var(--radius); padding: 24px 28px; margin-bottom: 24px;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .card h2 { font-size: 20px; margin-bottom: 4px; }
+  .card .hint { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--glass-border); }
+  th { color: var(--muted); font-size: 12px; letter-spacing: 0.12em; }
+  /* Chat */
+  .agent-toggle { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .agent-toggle button {
+    background: var(--glass); border: 1px solid var(--glass-border); color: var(--text);
+    border-radius: 999px; padding: 9px 18px; cursor: pointer; font-size: 14px; font-weight: 600;
+  }
+  .agent-toggle button.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; border-color: transparent;
+  }
+  .chat-log {
+    height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    padding: 16px; border: 1px solid var(--glass-border); border-radius: 12px;
+    background: rgba(0, 0, 0, 0.25); margin-bottom: 14px;
+  }
+  .bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 15px; white-space: pre-wrap; word-break: break-word; }
+  .bubble.user { align-self: flex-end; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+  .bubble.assistant { align-self: flex-start; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-border); }
+  .bubble.system { align-self: center; background: transparent; border: 1px dashed var(--glass-border); color: var(--muted); font-size: 13px; text-align: center; }
+  .chat-form { display: flex; gap: 10px; }
+  .chat-form input {
+    flex: 1; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--glass-border); background: rgba(0, 0, 0, 0.3);
+    color: var(--text); font-size: 15px; outline: none;
+  }
+  .chat-form input:focus { border-color: var(--accent-2); }
+  .btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; border: none; border-radius: 999px;
+    padding: 12px 22px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .chat-status { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 18px; }
+  .chat-status.error { color: var(--danger); }
+  .memory-row { display: flex; gap: 10px; margin-top: 14px; }
+  .memory-row input {
+    flex: 1; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid var(--glass-border); background: rgba(0, 0, 0, 0.3);
+    color: var(--text); font-size: 14px; outline: none;
+  }
+  .memory-results { margin-top: 12px; font-size: 14px; color: var(--muted); }
+  .memory-results .result { padding: 8px 0; border-bottom: 1px solid var(--glass-border); }
+  .memory-results .result b { color: var(--text); }
+  main { padding-bottom: 64px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="index.html">NEXAFLOW <span>AI</span></a>
+    <button class="logout" id="logout-btn" type="button">Sair</button>
+  </header>
+
+  <main>
+    <p class="kicker">CUSTOMER WORKSPACE</p>
+    <h1>O atendimento do seu negócio</h1>
+    <p class="subtitle">Aqui você acompanha as informações vinculadas à sua conta e fala com o agente da Nexaflow.</p>
+
+    <section class="card">
+      <p class="kicker">SEU PERFIL</p>
+      <h2 id="profile-name">Carregando…</h2>
+      <p class="hint" id="profile-email"></p>
+      <p class="hint">Sua conta possui acesso à área do cliente. O CRM completo e a lista geral de leads são exclusivos da administração.</p>
+    </section>
+
+    <section class="card">
+      <p class="kicker">SEUS REGISTROS</p>
+      <h2>Leads vinculados à sua conta</h2>
+      <table>
+        <thead>
+          <tr><th>NOME</th><th>EMPRESA</th><th>STATUS</th><th>DATA</th></tr>
+        </thead>
+        <tbody id="leads-body">
+          <tr><td colspan="4">Carregando…</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <p class="kicker">CONVERSA COM O AGENTE</p>
+      <h2>Demonstração: fale com o agente</h2>
+      <p class="hint">É assim que seus clientes serão atendidos no WhatsApp. Escolha o agente, escreva sua mensagem e veja a resposta na hora. O histórico fica salvo na sua conta.</p>
+
+      <div class="agent-toggle" role="group" aria-label="Escolher agente">
+        <button id="agent-sales-btn" class="active" type="button">Agente de vendas</button>
+        <button id="agent-support-btn" type="button">Agente de suporte</button>
+      </div>
+
+      <div id="chat-log" class="chat-log" aria-live="polite"></div>
+
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" placeholder="Escreva sua mensagem…" maxlength="2000" autocomplete="off" required>
+        <button id="chat-send" class="btn" type="button">Enviar</button>
+      </form>
+      <p id="chat-status" class="chat-status" role="status"></p>
+
+      <div class="memory-row">
+        <input id="memory-input" type="text" placeholder="Buscar nas suas conversas anteriores…" maxlength="200" autocomplete="off">
+        <button id="memory-btn" class="btn" type="button">Buscar</button>
+      </div>
+      <div id="memory-results" class="memory-results"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Configuração do Supabase (projeto nexaflow-ai-sao-paulo).
+  // A chave abaixo é a chave pública (publishable/anon), feita para ficar no
+  // frontend. NUNCA coloque aqui a service_role nem nenhuma chave secreta.
+  // Para publicar, substitua o valor pela chave em
+  // Supabase Dashboard > Settings > API > Publishable key.
+  const SUPABASE_URL = "https://seu-projeto.supabase.co";
+  const SUPABASE_ANON_KEY = "SEU_SEGREDO";
+  const FUNCTIONS_URL = SUPABASE_URL + "/functions/v1";
+  // A biblioteca vem do CDN (jsdelivr, com reserva no unpkg). Se ela não
+  // carregar, mostra o erro na tela em vez de travar em silêncio.
+  const supabase = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+  if (!supabase) {
+    document.addEventListener("DOMContentLoaded", () => {
+      const st = document.getElementById("chat-status");
+      if (st) { st.textContent = "Não foi possível carregar a biblioteca da Nexaflow. Recarregue a página."; st.classList.add("error"); }
+      const pn = document.getElementById("profile-name");
+      if (pn) pn.textContent = "Não foi possível carregar seu perfil.";
+    });
+  }
+
+  // Os dois agentes usam a mesma conversa do cliente (a tabela
+  // conversations não separa por agente; o histórico é compartilhado).
+  let session = null;
+  let user = null;
+  let conversationId = null;
+  let activeAgent = "ai-sales-agent"; // ou "ai-support-agent"
+
+  const chatLog = document.getElementById("chat-log");
+  const chatInput = document.getElementById("chat-input");
+  const chatSend = document.getElementById("chat-send");
+  const chatStatus = document.getElementById("chat-status");
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+  }
+
+  function formatDate(iso) {
+    if (!iso) return "—";
+    return new Date(iso).toLocaleDateString("pt-BR");
+  }
+
+  function addBubble(text, kind) {
+    const div = document.createElement("div");
+    div.className = "bubble " + kind;
+    div.textContent = text;
+    chatLog.appendChild(div);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    return div;
+  }
+
+  function setStatus(text, isError) {
+    chatStatus.textContent = text;
+    chatStatus.classList.toggle("error", !!isError);
+  }
+
+  // Guarda: sem sessão volta ao login; admin vai ao painel.
+  async function guard() {
+    const { data } = await supabase.auth.getSession();
+    session = data.session;
+    if (!session) { window.location.href = "login.html"; return false; }
+    user = session.user;
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (profile && profile.role === "admin") {
+      window.location.href = "app.html";
+      return false;
+    }
+    return true;
+  }
+
+  async function loadProfileAndLeads() {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name, email, role")
+      .eq("id", user.id)
+      .maybeSingle();
+    document.getElementById("profile-name").textContent =
+      (profile && profile.full_name) || user.email || "Cliente";
+    document.getElementById("profile-email").textContent =
+      (profile && profile.email) || user.email || "";
+
+    const { data: leads } = await supabase
+      .from("leads")
+      .select("name, company, status, created_at")
+      .eq("created_by", user.id)
+      .order("created_at", { ascending: false });
+    const tbody = document.getElementById("leads-body");
+    if (!leads || leads.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4">Nenhum registro vinculado à sua conta ainda.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = leads.map((l) => `
+      <tr>
+        <td>${escapeHtml(l.name)}</td>
+        <td>${escapeHtml(l.company)}</td>
+        <td>${escapeHtml(l.status)}</td>
+        <td>${formatDate(l.created_at)}</td>
+      </tr>`).join("");
+  }
+
+  // Encontra ou cria a conversa do cliente (canal web).
+  async function ensureConversation() {
+    if (conversationId) return conversationId;
+
+    const { data: lead } = await supabase
+      .from("leads")
+      .select("id")
+      .eq("created_by", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    let leadId = lead && lead.id;
+    if (!leadId) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name, email")
+        .eq("id", user.id)
+        .maybeSingle();
+      const { data: newLead, error: leadError } = await supabase
+        .from("leads")
+        .insert({
+          name: (profile && profile.full_name) || user.email,
+          email: (profile && profile.email) || user.email,
+          source: "cliente",
+          status: "new",
+          created_by: user.id,
+        })
+        .select("id")
+        .single();
+      if (leadError || !newLead) throw new Error("Não foi possível criar seu registro.");
+      leadId = newLead.id;
+    }
+
+    const { data: conv } = await supabase
+      .from("conversations")
+      .select("id")
+      .eq("lead_id", leadId)
+      .eq("owner_id", user.id)
+      .eq("status", "open")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (conv) {
+      conversationId = conv.id;
+      return conversationId;
+    }
+
+    const { data: newConv, error: convError } = await supabase
+      .from("conversations")
+      .insert({ lead_id: leadId, owner_id: user.id, channel: "web", status: "open" })
+      .select("id")
+      .single();
+    if (convError || !newConv) throw new Error("Não foi possível abrir a conversa.");
+    conversationId = newConv.id;
+    return conversationId;
+  }
+
+  async function loadHistory() {
+    try {
+      const id = await ensureConversation();
+      const { data: messages } = await supabase
+        .from("messages")
+        .select("sender, content")
+        .eq("conversation_id", id)
+        .order("created_at", { ascending: true })
+        .limit(50);
+      chatLog.innerHTML = "";
+      (messages || []).forEach((m) => {
+        addBubble(m.content, m.sender === "user" ? "user" : "assistant");
+      });
+      if (!messages || messages.length === 0) {
+        addBubble("Olá! Sou o agente da Nexaflow AI. Como posso ajudar você hoje?", "assistant");
+      }
+    } catch (e) {
+      addBubble("Não foi possível carregar a conversa. Tente recarregar a página.", "system");
+    }
+  }
+
+  async function sendMessage(text) {
+    setStatus("");
+    chatSend.disabled = true;
+    const typing = addBubble("O agente está digitando…", "system");
+    try {
+      const id = await ensureConversation();
+      const res = await fetch(FUNCTIONS_URL + "/" + activeAgent, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + session.access_token,
+        },
+        body: JSON.stringify({ conversation_id: id, message: text }),
+      });
+      const data = await res.json().catch(() => ({}));
+      typing.remove();
+
+      if (res.ok && data.reply) {
+        addBubble(data.reply, "assistant");
+        return;
+      }
+      if (data.error === "ai_not_configured" || res.status === 503) {
+        addBubble("O agente ainda está sendo ativado. Assim que a chave de IA for configurada no Supabase, ele responde por aqui. Enquanto isso, nossa equipe responde pelo e-mail de atendimento.", "system");
+        setStatus("Agente em ativação.", true);
+        return;
+      }
+      if (res.status === 401) {
+        window.location.href = "login.html";
+        return;
+      }
+      if (res.status === 404) {
+        addBubble("A função do agente ainda não foi implantada no Supabase. Avise a administração para concluir a implantação.", "system");
+        setStatus("Função do agente não implantada.", true);
+        return;
+      }
+      addBubble("O agente não conseguiu responder agora. Tente novamente em instantes.", "system");
+      setStatus("Falha ao falar com o agente.", true);
+    } catch (e) {
+      typing.remove();
+      addBubble("Não foi possível falar com o agente agora. Verifique sua conexão e tente novamente.", "system");
+      setStatus("Erro de conexão.", true);
+    } finally {
+      chatSend.disabled = false;
+    }
+  }
+
+  async function submitChat() {
+    const text = chatInput.value.trim();
+    if (!text || chatSend.disabled) return;
+    chatInput.value = "";
+    addBubble(text, "user");
+    await sendMessage(text);
+  }
+
+  // O formulário nunca pode recarregar a página: o envio é sempre via JS.
+  document.getElementById("chat-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    submitChat();
+  });
+  chatSend.addEventListener("click", (e) => {
+    e.preventDefault();
+    submitChat();
+  });
+
+  function setAgent(name, btn) {
+    activeAgent = name;
+    document.getElementById("agent-sales-btn").classList.toggle("active", name === "ai-sales-agent");
+    document.getElementById("agent-support-btn").classList.toggle("active", name === "ai-support-agent");
+    setStatus(name === "ai-sales-agent"
+      ? "Agente de vendas ativo: ele qualifica seu interesse e apresenta as soluções da Nexaflow."
+      : "Agente de suporte ativo: ele ajuda com cadastro, login e uso da plataforma.");
+  }
+  document.getElementById("agent-sales-btn").addEventListener("click", () => setAgent("ai-sales-agent"));
+  document.getElementById("agent-support-btn").addEventListener("click", () => setAgent("ai-support-agent"));
+
+  // Busca na memória das conversas anteriores (agent-memory).
+  document.getElementById("memory-btn").addEventListener("click", async () => {
+    const q = document.getElementById("memory-input").value.trim();
+    const box = document.getElementById("memory-results");
+    if (q.length < 3) {
+      box.textContent = "Digite ao menos 3 letras para buscar.";
+      return;
+    }
+    box.textContent = "Buscando…";
+    try {
+      const res = await fetch(FUNCTIONS_URL + "/agent-memory?q=" + encodeURIComponent(q), {
+        headers: { Authorization: "Bearer " + session.access_token },
+      });
+      const data = await res.json().catch(() => ({}));
+      const results = (data && data.results) || [];
+      if (results.length === 0) {
+        box.textContent = "Nenhuma mensagem encontrada para essa busca.";
+        return;
+      }
+      box.innerHTML = results.map((r) => `
+        <div class="result"><b>${escapeHtml(r.sender === "user" ? "Você" : "Agente")}:</b>
+        ${escapeHtml(r.content)} <span>(${formatDate(r.created_at)})</span></div>`).join("");
+    } catch (e) {
+      box.textContent = "Não foi possível buscar agora.";
+    }
+  });
+
+  document.getElementById("logout-btn").addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    window.location.href = "login.html";
+  });
+
+  (async () => {
+    try {
+      if (!supabase) return;
+      if (!(await guard())) return;
+      setAgent("ai-sales-agent");
+      await loadProfileAndLeads();
+      await loadHistory();
+    } catch (e) {
+      addBubble("Não foi possível carregar sua área. Tente recarregar a página.", "system");
+      setStatus("Erro ao carregar sua área.", true);
+    }
+  })();
+</script>
+</body>
+</html>

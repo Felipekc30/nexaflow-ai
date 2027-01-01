@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar | NEXAFLOW AI</title>
+<script src="sb-part1.js"></script>
+<script src="sb-part2.js"></script>
+<script src="sb-part3.js"></script>
+<script src="sb-part4.js"></script>
+<script>
+  // Biblioteca Supabase servida junto com o site, em 4 trechos (sem CDN).
+  if (window.__sbParts && window.__sbParts.length === 4) {
+    try { eval(window.__sbParts.join(""));} catch (e) { window.__sbError = String(e); }
+  }
+</script>
+<style>
+  :root {
+    --bg: #070b16; --text: #e8ecf4; --muted: #9aa7bd;
+    --accent: #6d5cff; --accent-2: #00d4ff;
+    --glass: rgba(255, 255, 255, 0.06); --glass-border: rgba(255, 255, 255, 0.12);
+    --radius: 18px; --danger: #ff6b6b; --ok: #3ddc97;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(109, 92, 255, 0.35), transparent 60%),
+      radial-gradient(800px 500px at 95% 10%, rgba(0, 212, 255, 0.22), transparent 60%),
+      var(--bg);
+    color: var(--text); min-height: 100vh; line-height: 1.6;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; align-items: center; padding: 24px 0; }
+  .logo { font-weight: 800; letter-spacing: 0.14em; font-size: 18px; text-decoration: none; }
+  .logo span { color: var(--accent-2); }
+  main { display: flex; justify-content: center; padding: 40px 0 72px; }
+  .card {
+    width: 100%; max-width: 460px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: var(--radius); padding: 36px;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .kicker { color: var(--accent-2); letter-spacing: 0.28em; font-size: 13px; font-weight: 700; }
+  h1 { font-size: 30px; margin: 12px 0 10px; }
+  .card > p { color: var(--muted); font-size: 15px; margin-bottom: 24px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 16px 0 6px; }
+  input {
+    width: 100%; padding: 13px 14px; border-radius: 12px;
+    border: 1px solid var(--glass-border); background: rgba(0, 0, 0, 0.3);
+    color: var(--text); font-size: 15px; outline: none;
+  }
+  input:focus { border-color: var(--accent-2); }
+  button {
+    width: 100%; margin-top: 24px; padding: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff; border: none; border-radius: 999px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .msg { margin-top: 16px; font-size: 14px; min-height: 20px; }
+  .msg.error { color: var(--danger); }
+  .alt { margin-top: 20px; text-align: center; color: var(--muted); font-size: 14px; }
+  .alt a { color: var(--accent-2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="index.html">NEXAFLOW <span>AI</span></a>
+  </header>
+
+  <main>
+    <section class="card">
+      <p class="kicker">ACESSO SEGURO</p>
+      <h1>Bem-vindo de volta.</h1>
+      <p>Entre para acompanhar as conversas e agendamentos do seu negócio.</p>
+
+      <form id="login-form">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="email" required>
+
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" required>
+
+        <button id="submit-btn" type="submit">Entrar</button>
+        <p id="msg" class="msg" role="status"></p>
+      </form>
+
+      <p class="alt">Ainda não tem conta? <a href="cadastro.html">Criar cadastro</a></p>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Configuração do Supabase (projeto nexaflow-ai-sao-paulo).
+  // A chave abaixo é a chave pública (publishable/anon), feita para ficar no
+  // frontend. NUNCA coloque aqui a service_role nem nenhuma chave secreta.
+  // Para publicar, substitua o valor pela chave em
+  // Supabase Dashboard > Settings > API > Publishable key.
+  const SUPABASE_URL = "https://seu-projeto.supabase.co";
+  const SUPABASE_ANON_KEY = "SEU_SEGREDO";
+  const supabase = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+  const form = document.getElementById("login-form");
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("submit-btn");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.textContent = "";
+    msg.className = "msg";
+    btn.disabled = true;
+
+    const email = document.getElementById("email").value.trim();
+    const senha = document.getElementById("senha").value;
+
+    if (!supabase) {
+      msg.textContent = "Não foi possível carregar a biblioteca da Nexaflow. Recarregue a página.";
+      msg.classList.add("error");
+      btn.disabled = false;
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password: senha });
+
+    if (error || !data.session) {
+      msg.textContent = "E-mail ou senha inválidos. Confira os dados e tente novamente.";
+      msg.classList.add("error");
+      btn.disabled = false;
+      return;
+    }
+
+    // Redirecionamento por papel: admin vai ao painel, cliente à área do cliente.
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    window.location.href = profile && profile.role === "admin" ? "app.html" : "cliente.html";
+  });
+</script>
+</body>
+</html>

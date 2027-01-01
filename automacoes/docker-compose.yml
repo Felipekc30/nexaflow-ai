@@ -1,0 +1,47 @@
+# Docker Compose — n8n do Nexaflow
+# Sobe o n8n localmente para rodar o workflow n8n-lead-followup.json.
+# Pré-requisito: Docker e Docker Compose instalados na máquina.
+# Como usar:
+#   1. Copie .env.example para .env e preencha os valores (nunca commite o .env).
+#   2. Rode: docker compose up -d
+#   3. Abra http://localhost:5678 e crie a conta de dono (owner) na primeira vez.
+#   4. Importe o workflow n8n-lead-followup.json (ver README.md).
+# Para parar: docker compose down
+# Para parar e apagar os dados: docker compose down -v (apaga os workflows!)
+
+services:
+  n8n:
+    # Imagem oficial do n8n (n8n-io/n8n). A tag latest acompanha a versão
+    # estável mais recente; trave uma versão (ex.: n8nio/n8n:1.120.0) se
+    # quiser deploys reproduzíveis.
+    image: n8nio/n8n:latest
+    container_name: nexaflow-n8n
+    restart: unless-stopped
+    ports:
+      # Painel do n8n em http://localhost:5678
+      - "5678:5678"
+    environment:
+      # Endereço público do n8n. Em produção, troque por https://seu-dominio
+      # e ajuste N8N_PROTOCOL para https.
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      # Fuso horário do Brasil (Acre), igual ao do projeto.
+      - GENERIC_TIMEZONE=America/Rio_Branco
+      - TZ=America/Rio_Branco
+      # Segredos do workflow. Vêm do arquivo .env (não escreva valores aqui).
+      # AUTOMATION_SECRET precisa ser igual ao secret do Supabase.
+      # ADMIN_JWT é o JWT de um admin do Nexaflow; ele expira, gere um novo
+      # login de admin quando expirar (ver README.md).
+      - AUTOMATION_SECRET=${AUTOMATION_SECRET:?Preencha AUTOMATION_SECRET no arquivo .env}
+      - ADMIN_JWT=${ADMIN_JWT:?Preencha ADMIN_JWT no arquivo .env}
+    volumes:
+      # Volume persistente: workflows, credenciais e histórico ficam aqui.
+      # Sem ele, tudo se perde quando o container é recriado.
+      - n8n_data:/home/usuario/.n8n
+
+volumes:
+  n8n_data:
+    # Nome do volume no Docker. Troque se quiser separar por ambiente.
+    name: nexaflow-n8n-data

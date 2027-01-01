@@ -1,0 +1,44 @@
+# Supabase — projeto nexaflow-ai-sao-paulo
+# Configuração das Edge Functions. verify_jwt = true faz o Supabase validar
+# o JWT antes de chamar a função; nas funções de notificação e no webhook
+# a autenticação é feita dentro do código (admin JWT ou AUTOMATION_SECRET),
+# por isso verify_jwt = false nelas.
+
+[functions.ai-sales-agent]
+verify_jwt = true
+
+[functions.ai-support-agent]
+verify_jwt = true
+
+[functions.agent-memory]
+verify_jwt = true
+
+[functions.send-email]
+verify_jwt = true
+
+[functions.notify-slack]
+verify_jwt = false
+
+[functions.notify-discord]
+verify_jwt = false
+
+[functions.notify-telegram]
+verify_jwt = false
+
+[functions.automation-webhook]
+verify_jwt = false
+
+# Pagamentos Efí: criação de cobrança exige JWT do usuário (validado no
+# código) e o webhook da Efí é validado pelo token de notificação da Efí.
+[functions.efi-payments]
+verify_jwt = false
+
+# Envio de teste do WhatsApp: protegido por segredo interno no código
+# (header x-internal-secret = WHATSAPP_VERIFY_TOKEN).
+[functions.whatsapp-send-test]
+verify_jwt = false
+
+# Pedido + pagamento do Web Builder: cliente por código+e-mail, admin por
+# JWT+role e webhook do Mercado Pago por HMAC — tudo validado no código.
+[functions.webbuilder-pedidos]
+verify_jwt = false
